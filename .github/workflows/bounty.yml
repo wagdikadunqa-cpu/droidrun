@@ -57,14 +57,15 @@ jobs:
 
       - name: Determine target option ID
         id: pick
+        env:
+          LABEL_NAME: ${{ github.event.label.name }}
         run: |
-          LABEL="${{ github.event.label.name }}"
           # map label→ field option name
-          case "$LABEL" in
+          case "$LABEL_NAME" in
             eligible)      OPT_NAME="📝 Eligible"      ;;
             bounty-official) OPT_NAME="💰 Bounty" ;;
             claimed)       OPT_NAME="🛠️ In Progress"   ;;
-            *) echo "No matching status for $LABEL"; exit 78 ;;
+            *) echo "No matching status for $LABEL_NAME"; exit 78 ;;
           esac
 
           # extract from JSON map
@@ -106,7 +107,6 @@ jobs:
                   item { id }
                 }
               }' \
-              -f proj="${PROJECT_ID}" -f content="$ISSUE_ID" \
               --jq '.data.addProjectV2ItemById.item.id')
           fi
           echo "ITEM_ID=$ITEM_ID" >> $GITHUB_ENV
